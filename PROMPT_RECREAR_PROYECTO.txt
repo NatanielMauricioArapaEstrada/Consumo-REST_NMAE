@@ -1,0 +1,231 @@
+================================================================================
+                   PROMPT PARA RECREAR CLIENTE WEB DE LIBROS
+                   Cliente PHP con Autenticación JWT
+================================================================================
+
+OBJETIVO:
+Recrear un cliente web profesional para gestionar libros con autenticación JWT.
+El cliente se conecta a un backend Laravel en http://localhost:8000.
+
+================================================================================
+ESTRUCTURA DEL PROYECTO
+================================================================================
+
+Crear los siguientes archivos en el mismo directorio:
+- index.php
+- php-api-client.php
+- libro-form-fields.php
+- style.css
+- README.md
+- README_API_CLIENTE.md
+
+================================================================================
+ARCHIVO: index.php (PRINCIPAL - CONTROLADOR Y VISTA)
+================================================================================
+
+PROPÓSITO:
+Archivo principal que maneja la autenticación, CRUD de libros, y renderiza la interfaz HTML.
+
+RESPONSABILIDADES:
+1. Iniciar sesión PHP y verificar token autenticado
+2. Procesar acciones POST/GET (login, logout, create, update, delete, load_libros)
+3. Manejar errores y mostrar mensajes
+4. Renderizar formulario de login si no hay token
+5. Si hay token:
+   - Mostrar barra de sesión con botones: Recargar, Crear, Cerrar Sesión
+   - Mostrar tabla de libros con paginación (10 registros por defecto)
+   - Mostrar 3 modales: crear, actualizar, eliminar
+   - Implementar paginación cliente-side con prev/next buttons
+   - Implementar selector de items per page (10, 25, 50)
+
+FUNCIONES PRINCIPALES A CREAR:
+- getLibroData(bool $requireId): Extrae y valida datos POST de un libro
+- reloadLibros($token): Recarga la lista de libros después de operación
+
+FLUJO DE ACCIONES:
+- action=login: Autentica usuario, guarda token en $_SESSION['api_token']
+- action=logout: Destruye sesión y redirige
+- action=load_libros: Obtiene lista de libros
+- action=create_libro: Crea nuevo libro
+- action=update_libro: Actualiza libro existente
+- action=delete_libro: Elimina libro
+
+HTML STRUCTURE:
+- Contenedor principal (.login-container)
+- Formulario de login (si no autenticado)
+- Barra de sesión (.session-info) con botones de acción
+- Tabla de libros (#librosTable) con filas (#librosTableBody)
+- Controles de paginación (prev/next buttons, page info, items selector)
+- 3 Modales: #createModal, #updateModal, #deleteModal
+
+JAVASCRIPT:
+- Modal: openModal(), closeModal(), click fuera para cerrar
+- Formularios: fillUpdateForm(libro) para editar, openDeleteModal(id)
+- Paginación: initPagination(), renderPage(), previousPage(), nextPage(), changeItemsPerPage()
+- Scroll: scrollToTable() para navegar después de paginar
+
+
+================================================================================
+ARCHIVO: php-api-client.php (CAPA DE COMUNICACIÓN CON LA API)
+================================================================================
+
+PROPÓSITO:
+Archivo que contiene todas las funciones para comunicarse con la API REST del backend.
+
+RESPONSABILIDADES:
+1. Definir la URL base de la API: const API_BASE_URL = 'http://localhost:8000/api'
+2. Crear función genérica apiRequest() que:
+   - Acepta parámetros: method, url, data, token
+   - Configura headers: Accept, Content-Type, Authorization
+   - Usa cURL para realizar la petición
+   - Decodifica JSON en array
+   - Maneja errores HTTP (4xx, 5xx)
+   - Lanza RuntimeException en caso de error
+3. Crear funciones específicas que usan apiRequest():
+
+FUNCIONES A CREAR:
+1. login(email, password) → POST /api/login
+   Retorna: array con 'token' y otros datos
+
+2. getLibros(token) → GET /api/libros
+   Retorna: array de todos los libros
+
+3. getLibro(token, id) → GET /api/libros/{id}
+   Retorna: array con datos de un libro específico
+
+4. createLibro(token, libro_array) → POST /api/libros
+   Parámetro libro_array debe contener: titulo, autor, editorial, isbn, fecha_publicacion, numero_paginas
+   Retorna: array con libro creado + id asignado
+
+5. updateLibro(token, id, libro_array) → PUT /api/libros/{id}
+   Retorna: array con libro actualizado
+
+6. deleteLibro(token, id) → DELETE /api/libros/{id}
+   Retorna: array con respuesta del backend
+
+MANEJO DE ERRORES:
+- Capturar errores de cURL
+- Validar status HTTP
+- Lanzar RuntimeException con mensaje descriptivo
+
+
+================================================================================
+ARCHIVO: libro-form-fields.php (COMPONENTE REUTILIZABLE DE CAMPOS)
+================================================================================
+
+PROPÓSITO:
+Template reutilizable que genera los campos de formulario de un libro.
+
+RESPONSABILIDADES:
+1. Esperar variable $isSuffix (vacío o sufijo como '_update')
+2. Generar 6 form-group con los siguientes campos:
+   - titulo (text)
+   - autor (text)
+   - editorial (text)
+   - isbn (text)
+   - fecha_publicacion (date)
+   - numero_paginas (number)
+
+IMPORTANTE:
+- Usar naming: {campo} cuando $isSuffix = ''
+- Usar naming: {campo}_update cuando $isSuffix = '_update'
+- Todos los campos son requeridos
+- Se incluye en index.php en dos lugares: modal crear y modal actualizar
+
+
+================================================================================
+ARCHIVO: style.css
+================================================================================
+
+⚠️ NOTA: El archivo style.css es muy extenso y contiene:
+- Reset y estilos globales
+- Contenedor principal y tipografía
+- Formularios e inputs
+- Botones con gradientes (5 estilos diferentes)
+- Mensajes y alertas
+- Información de sesión
+- Grid layout y paneles
+- Tabla profesional con hover effects
+- Modales (crear, actualizar, eliminar)
+- Controles de paginación
+- Responsive design (breakpoints: 1000px, 800px, 600px)
+
+
+================================================================================
+ARCHIVO: README.md (GUÍA PARA USUARIOS FINALES)
+================================================================================
+
+CONTENIDO:
+- Titulo: Cliente Web de Libros con JWT
+- Descripción corta: Interfaz web para gestionar libros con autenticación JWT
+- Sección "Requisitos": Listar endpoints necesarios (login, get, post, put, delete)
+- Sección "¿Cómo funciona?": Pasos simples (login, guardar token, usar formularios, sync con API)
+- Sección "Notas importantes": 
+  * Backend debe tener CORS configurado
+  * Sesión PHP mantiene token seguro
+  * Si sesión expira, volver a iniciar sesión
+
+TONO: Amigable, simple, para usuarios finales (sin detalles técnicos)
+
+
+================================================================================
+ARCHIVO: README_API_CLIENTE.md (GUÍA TÉCNICA PARA DESARROLLADORES)
+================================================================================
+
+CONTENIDO:
+
+SECCIÓN 1 - Archivos clave:
+- Listar los 6 archivos del proyecto y su responsabilidad
+
+SECCIÓN 2 - Concepto:
+- Explicar que cliente PHP actúa como consumidor de la API
+- Mapear operaciones a endpoints (login→POST, getLibros→GET, etc)
+
+SECCIÓN 3 - ¿Cómo funciona la conexión?
+- Pasos del flujo HTTP (petición, headers, token, respuesta JSON)
+
+SECCIÓN 4 - ¿Qué es cURL?
+- Explicación simple de qué es y por qué se usa
+
+SECCIÓN 5 - Función apiRequest()
+- Describir responsabilidades genéricas de la función
+
+SECCIÓN 6 - Ejemplos de llamadas:
+- Mostrar conceptualmente login(), getLibros(), etc (SIN CÓDIGO)
+
+SECCIÓN 7 - Estructura de datos de libro:
+- Campos requeridos: titulo, autor, editorial, isbn, fecha_publicacion, numero_paginas
+
+SECCIÓN 8 - Flujo completo:
+- Diagrama ASCII del flujo de autenticación y CRUD
+
+SECCIÓN 9 - Almacenamiento del token:
+- Explicar que se guarda en $_SESSION, no en cliente
+- Ventajas de seguridad
+
+SECCIÓN 10 - Configuración:
+- Cómo cambiar API_BASE_URL si el backend corre en otro puerto
+
+mas secciones si son necesarias
+
+TONO: Técnico, detallado, para desarrolladores
+
+
+
+
+================================================================================
+CARACTERÍSTICAS DEL PROYECTO
+================================================================================
+
+✓ Autenticación JWT con sesión PHP segura
+✓ Tabla profesional con hover effects y estilos modernos
+✓ Modales para Crear, Actualizar y Eliminar libros
+✓ Paginación cliente-side (10, 25, 50 libros por página)
+✓ Formularios validados
+✓ Diseño responsivo (Desktop, Tablet, Móvil)
+✓ Mensajes de estado y error
+✓ Cierre de sesión seguro
+✓ Gradientes y animaciones suaves
+✓ Separación clara de responsabilidades (MVC-like)
+
+================================================================================

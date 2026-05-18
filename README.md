@@ -1,39 +1,43 @@
-# Frontend Login con JWT para Laravel
+# 📚 Cliente Web de Libros con JWT
 
-Este es un frontend simple para autenticación con un backend Laravel usando JWT.
+Una interfaz web sencilla y profesional para gestionar tu catálogo de libros, con inicio de sesión seguro mediante token JWT.
 
-## Requisitos
+---
 
-- Servidor Laravel corriendo localmente en `http://localhost:8000`
-- Endpoint de login en `/api/login` que acepte POST con `{email, password}` y retorne `{token: "jwt_token"}`
+## ¿Qué necesitas antes de empezar?
 
-## Archivos
+Para que el cliente funcione, tu backend debe exponer estos endpoints:
 
-- `index.php`: Página PHP que actúa como cliente web de la API
-- `php-api-client.php`: cliente PHP que hace las llamadas `cURL` a los endpoints reales
-- `style.css`: Estilos básicos
+| Acción            | Método | URL                  |
+|-------------------|--------|----------------------|
+| Iniciar sesión    | POST   | `/api/login`         |
+| Ver todos los libros | GET | `/api/libros`        |
+| Ver un libro      | GET    | `/api/libros/{id}`   |
+| Crear un libro    | POST   | `/api/libros`        |
+| Actualizar libro  | PUT    | `/api/libros/{id}`   |
+| Eliminar libro    | DELETE | `/api/libros/{id}`   |
 
-## Uso
+El servidor backend debe estar corriendo en `http://localhost:8000`.
 
-1. Abre `index.php` en tu navegador (desde un servidor PHP local)
-2. Inicia sesión
-3. Usa los formularios para cargar, crear, actualizar o eliminar personas
-4. El token se guarda en la sesión PHP y se utiliza en las llamadas a la API
+---
 
-## Ejemplo de request autenticado
+## ¿Cómo funciona?
 
-```javascript
-authenticatedFetch('http://localhost:8000/api/user')
-    .then(response => response.json())
-    .then(data => console.log(data));
-```
+1. **Abre el cliente** en tu navegador (a través de un servidor PHP local, por ejemplo XAMPP o `php -S localhost:8080`).
+2. **Inicia sesión** con tu email y contraseña en el formulario de acceso.
+3. Una vez dentro, verás la **tabla de libros** con todo el catálogo cargado automáticamente.
+4. Usa los botones de la barra superior para:
+   - 🔄 **Recargar** — actualiza la lista desde el servidor.
+   - ➕ **Nuevo libro** — abre el formulario para agregar un libro.
+   - 🚪 **Cerrar sesión** — cierra tu sesión de forma segura.
+5. En cada fila de la tabla encontrarás botones para ✏️ **editar** o 🗑️ **eliminar** ese libro.
+6. Puedes navegar entre páginas con los controles de paginación y elegir cuántos libros ver (10, 25 o 50).
 
-## Notas
+---
 
-- Asegúrate de que el servidor Laravel tenga CORS configurado para permitir requests desde `http://localhost` o el puerto donde corra el frontend.
-- El token se guarda en localStorage, pero en producción considera usar httpOnly cookies por seguridad.
+## Notas importantes
 
-## Ejemplos adicionales
-
-- `php-api-client.php`: cliente PHP con funciones `login`, `getLibros`, `createLibro`, `updateLibro` y `deleteLibro`.
-- `index.php`: página PHP que actúa como cliente web y llama a los endpoints reales usando `php-api-client.php`.
+- **CORS**: el servidor backend debe tener CORS configurado para aceptar peticiones desde el origen donde corres este cliente.
+- **Seguridad del token**: el token JWT se guarda únicamente en la sesión de PHP en el servidor, nunca viaja expuesto al navegador.
+- **Sesión expirada**: si el backend rechaza tu token (porque expiró), simplemente vuelve a la página de inicio de sesión y entra de nuevo.
+- **Servidor PHP necesario**: este cliente está escrito en PHP, así que necesitas un servidor web con PHP (versión 7.4 o superior) para ejecutarlo. No funciona abriéndolo directamente como un archivo HTML.

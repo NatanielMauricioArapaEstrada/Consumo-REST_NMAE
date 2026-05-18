@@ -1,82 +1,180 @@
 <?php
+/**
+ * php-api-client.php
+ * Capa de comunicación con la API REST del backend Laravel.
+ * Todas las peticiones HTTP pasan por este archivo.
+ */
 
-function apiRequest(string $method, string $url, array $data = null, string $token = null): array
+const API_BASE_URL = 'http://localhost:8000/api';
+
+/**
+ * Función genérica para realizar peticiones HTTP a la API.
+ *
+ * @param string      $method  Método HTTP: GET, POST, PUT, DELETE
+ * @param string      $url     URL completa del endpoint
+ * @param array|null  $data    Datos a enviar en el cuerpo (para POST/PUT)
+ * @param string|null $token   Token JWT de autorización
+ *
+ * @return array Respuesta decodificada del servidor
+ * @throws RuntimeException Si ocurre un error de red o HTTP
+ */
+function apiRequest(string $method, string $url, ?array $data = null, ?string $token = null): array
 {
-    $curl = curl_init();
+    $ch = curl_init();
+
+    // --- Headers ---
     $headers = [
         'Accept: application/json',
+        'Content-Type: application/json',
     ];
-
-    if ($token) {
+    if ($token !== null) {
         $headers[] = 'Authorization: Bearer ' . $token;
     }
 
-    if ($data !== null) {   
-        $headers[] = 'Content-Type: application/json';
-        $payload = json_encode($data);
-        curl_setopt($curl, CURLOPT_POSTFIELDS, $payload);
+    // --- Opciones cURL ---
+    curl_setopt($ch, CURLOPT_URL, $url);
+    curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+    curl_setopt($ch, CURLOPT_HTTPHEADER, $headers);
+    curl_setopt($ch, CURLOPT_TIMEOUT, 30);
+    curl_setopt($ch, CURLOPT_CONNECTTIMEOUT, 10);
+    // Útil en entornos locales de desarrollo; en producción usar certificados válidos
+    curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
+
+    // --- Método y cuerpo ---
+    switch (strtoupper($method)) {
+        case 'POST':
+            curl_setopt($ch, CURLOPT_POST, true);
+            if ($data !== null) {
+                curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode($data));
+            }
+            break;
+        case 'PUT':
+            curl_setopt($ch, CURLOPT_CUSTOMREQUEST, 'PUT');
+            if ($data !== null) {
+                curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode($data));
+            }
+            break;
+        case 'DELETE':
+            curl_setopt($ch, CURLOPT_CUSTOMREQUEST, 'DELETE');
+            break;
+        case 'GET':
+        default:
+            // GET es el método por defecto de cURL
+            break;
     }
 
-    curl_setopt_array($curl, [
-        CURLOPT_URL => $url,
-        CURLOPT_RETURNTRANSFER => true,
-        CURLOPT_CUSTOMREQUEST => $method,
-        CURLOPT_HTTPHEADER => $headers,
-    ]);
+    // --- Ejecutar petición ---
+    $response     = curl_exec($ch);
+    $httpStatus   = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+    $curlError    = curl_error($ch);
+    curl_close($ch);
 
-    $response = curl_exec($curl);
-    $error = curl_error($curl);
-    $status = curl_getinfo($curl, CURLINFO_HTTP_CODE);
-    curl_close($curl);
-
-    if ($error) {
-        throw new RuntimeException('cURL error: ' . $error);
+    // Error de red/cURL
+    if ($response === false) {
+        throw new RuntimeException(
+            'Error de conexión cURL: ' . $curlError
+        );
     }
 
-    $result = json_decode($response, true);
-    if ($status >= 400) {
-        $message = $result['message'] ?? 'Error HTTP ' . $status;
-        throw new RuntimeException($message);
+    // Decodificar JSON
+    $decoded = json_decode($response, true);
+    if ($decoded === null && json_last_error() !== JSON_ERROR_NONE) {
+        throw new RuntimeException(
+            'Respuesta inválida del servidor (no es JSON válido). HTTP ' . $httpStatus
+        );
     }
 
-    return $result ?: [];
+    // Errores HTTP 4xx / 5xx
+    if ($httpStatus >= 400) {
+        $message = $decoded['message'] ?? ('Error HTTP ' . $httpStatus);
+        throw new RuntimeException($message, $httpStatus);
+    }
+
+    return $decoded ?? [];
 }
 
+// ---------------------------------------------------------------------------
+// Funciones específicas de la API
+// ---------------------------------------------------------------------------
+
+/**
+ * Autentica un usuario y obtiene el token JWT.
+ *
+ * @param string $email
+ * @param string $password
+ * @return array  Contiene 'token' y datos del usuario
+ * @throws RuntimeException
+ */
 function login(string $email, string $password): array
 {
-    return apiRequest('POST', 'http://localhost:8000/api/login', [
-        'email' => $email,
+    return apiRequest('POST', API_BASE_URL . '/login', [
+        'email'    => $email,
         'password' => $password,
     ]);
 }
 
+/**
+ * Obtiene la lista completa de libros.
+ *
+ * @param string $token Token JWT
+ * @return array  Array de libros
+ * @throws RuntimeException
+ */
 function getLibros(string $token): array
 {
-    return apiRequest('GET', 'http://localhost:8000/api/libros', null, $token);
+    return apiRequest('GET', API_BASE_URL . '/libros', null, $token);
 }
 
-function getLibro(string $token, $id): array
+/**
+ * Obtiene los datos de un libro específico.
+ *
+ * @param string $token Token JWT
+ * @param int    $id    ID del libro
+ * @return array  Datos del libro
+ * @throws RuntimeException
+ */
+function getLibro(string $token, int $id): array
 {
-    return apiRequest('GET', "http://localhost:8000/api/libros/{$id}", null, $token);
+    return apiRequest('GET', API_BASE_URL . '/libros/' . $id, null, $token);
 }
 
-function createLibro(string $token, array $libro): array
+/**
+ * Crea un nuevo libro.
+ *
+ * @param string $token     Token JWT
+ * @param array  $libroData Datos del libro:
+ *                          titulo, autor, editorial, isbn, fecha_publicacion, numero_paginas
+ * @return array  Libro creado con su ID asignado
+ * @throws RuntimeException
+ */
+function createLibro(string $token, array $libroData): array
 {
-    return apiRequest('POST', 'http://localhost:8000/api/libros', $libro, $token);
+    return apiRequest('POST', API_BASE_URL . '/libros', $libroData, $token);
 }
 
-function updateLibro(string $token, $id, array $libro): array
+/**
+ * Actualiza un libro existente.
+ *
+ * @param string $token     Token JWT
+ * @param int    $id        ID del libro a actualizar
+ * @param array  $libroData Datos actualizados del libro
+ * @return array  Libro actualizado
+ * @throws RuntimeException
+ */
+function updateLibro(string $token, int $id, array $libroData): array
 {
-    return apiRequest('PUT', "http://localhost:8000/api/libros/{$id}", $libro, $token);
+    return apiRequest('PUT', API_BASE_URL . '/libros/' . $id, $libroData, $token);
 }
 
-function deleteLibro(string $token, $id): array
+/**
+ * Elimina un libro.
+ *
+ * @param string $token Token JWT
+ * @param int    $id    ID del libro a eliminar
+ * @return array  Respuesta del backend
+ * @throws RuntimeException
+ */
+function deleteLibro(string $token, int $id): array
 {
-    return apiRequest('DELETE', "http://localhost:8000/api/libros/{$id}", null, $token);
+    return apiRequest('DELETE', API_BASE_URL . '/libros/' . $id, null, $token);
 }
-
-// Ejemplo de uso:
-// $loginData = login('test@example.com', 'password123');
-// $token = $loginData['token'];
-// $libros = getLibros($token);
-// print_r($libros);

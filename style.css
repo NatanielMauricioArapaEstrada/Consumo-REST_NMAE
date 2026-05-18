@@ -1,142 +1,767 @@
-﻿body {
-    font-family: Arial, sans-serif;
-    background-color: #f4f4f4;
-    margin: 0;
-    padding: 2rem;
+/* =============================================================================
+   style.css — Cliente Web de Libros con JWT
+   Tema: Biblioteca editorial — índigo profundo + ámbar dorado + crema
+   ============================================================================= */
+
+/* -------------------------------------------------------------------------- */
+/* 0. Google Fonts                                                             */
+/* -------------------------------------------------------------------------- */
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=DM+Sans:wght@300;400;500;600&display=swap');
+
+/* -------------------------------------------------------------------------- */
+/* 1. Custom Properties                                                        */
+/* -------------------------------------------------------------------------- */
+:root {
+  /* Colores principales */
+  --indigo-950:  #0f0e2a;
+  --indigo-900:  #1a1842;
+  --indigo-800:  #242265;
+  --indigo-700:  #2e2b8a;
+  --indigo-600:  #3b38b5;
+  --indigo-400:  #6c6ecf;
+  --indigo-200:  #b4b5e8;
+  --indigo-100:  #e0e0f7;
+
+  --amber-500:   #f5a623;
+  --amber-400:   #f7bc57;
+  --amber-300:   #fad48b;
+  --amber-100:   #fef3d7;
+
+  --cream-50:    #fdfcf8;
+  --cream-100:   #f7f4ec;
+  --cream-200:   #ede9da;
+
+  --danger-600:  #c0392b;
+  --danger-400:  #e74c3c;
+  --success-600: #1d6a40;
+  --success-400: #27ae60;
+
+  --text-primary:   #1a1842;
+  --text-secondary: #4a4870;
+  --text-muted:     #8886ae;
+  --text-light:     #c8c7de;
+
+  /* Superficie */
+  --surface-0:   #ffffff;
+  --surface-1:   var(--cream-50);
+  --surface-2:   var(--cream-100);
+  --border:      var(--cream-200);
+
+  /* Sombras */
+  --shadow-sm:   0 1px 3px rgba(15,14,42,.08), 0 1px 2px rgba(15,14,42,.04);
+  --shadow-md:   0 4px 16px rgba(15,14,42,.12);
+  --shadow-lg:   0 12px 40px rgba(15,14,42,.18);
+  --shadow-xl:   0 24px 64px rgba(15,14,42,.24);
+
+  /* Tipografía */
+  --font-display: 'Playfair Display', Georgia, serif;
+  --font-body:    'DM Sans', system-ui, sans-serif;
+
+  /* Radios */
+  --radius-sm:  6px;
+  --radius-md:  12px;
+  --radius-lg:  20px;
+  --radius-xl:  28px;
+
+  /* Transiciones */
+  --ease:       cubic-bezier(.4, 0, .2, 1);
+  --duration:   220ms;
+}
+
+/* -------------------------------------------------------------------------- */
+/* 2. Reset & Base                                                             */
+/* -------------------------------------------------------------------------- */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { scroll-behavior: smooth; font-size: 16px; }
+
+body {
+  font-family: var(--font-body);
+  font-weight: 400;
+  color: var(--text-primary);
+  background: var(--cream-100);
+  background-image:
+    radial-gradient(ellipse 80% 60% at 20% -10%, rgba(59,56,181,.08) 0%, transparent 60%),
+    radial-gradient(ellipse 60% 50% at 80% 110%, rgba(245,166,35,.06) 0%, transparent 60%);
+  background-attachment: fixed;
+  min-height: 100vh;
+  line-height: 1.6;
+}
+
+/* -------------------------------------------------------------------------- */
+/* 3. Container                                                                */
+/* -------------------------------------------------------------------------- */
+.main-container {
+  max-width: 1260px;
+  margin: 0 auto;
+  padding: 32px 24px 64px;
+}
+
+/* -------------------------------------------------------------------------- */
+/* 4. Site Header                                                              */
+/* -------------------------------------------------------------------------- */
+.site-header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 36px;
+}
+
+.site-header .logo-icon {
+  width: 48px;
+  height: 48px;
+  background: linear-gradient(135deg, var(--indigo-700), var(--indigo-600));
+  border-radius: var(--radius-md);
+  display: grid;
+  place-items: center;
+  font-size: 22px;
+  box-shadow: var(--shadow-md);
+  flex-shrink: 0;
+}
+
+.site-header h1 {
+  font-family: var(--font-display);
+  font-size: 1.9rem;
+  color: var(--indigo-900);
+  line-height: 1.2;
+}
+
+.site-header h1 span {
+  color: var(--indigo-600);
+}
+
+/* -------------------------------------------------------------------------- */
+/* 5. Login Container                                                          */
+/* -------------------------------------------------------------------------- */
+.login-wrapper {
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding-top: 48px;
 }
 
 .login-container {
-    background: white;
-    padding: 2rem;
-    border-radius: 8px;
-    box-shadow: 0 0 15px rgba(0, 0, 0, 0.08);
-    max-width: 1100px;
-    margin: 0 auto;
+  background: var(--surface-0);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  padding: 52px 48px;
+  width: 100%;
+  max-width: 480px;
+  box-shadow: var(--shadow-xl);
+  position: relative;
+  overflow: hidden;
 }
 
-h2 {
-    text-align: center;
-    margin-bottom: 1.5rem;
+.login-container::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 4px;
+  background: linear-gradient(90deg, var(--indigo-600), var(--amber-500));
 }
 
+.login-container .login-heading {
+  font-family: var(--font-display);
+  font-size: 1.75rem;
+  color: var(--indigo-900);
+  margin-bottom: 6px;
+}
+
+.login-container .login-subheading {
+  font-size: .9rem;
+  color: var(--text-muted);
+  margin-bottom: 36px;
+}
+
+/* -------------------------------------------------------------------------- */
+/* 6. Forms & Inputs                                                           */
+/* -------------------------------------------------------------------------- */
 .form-group {
-    margin-bottom: 1rem;
+  margin-bottom: 20px;
 }
 
-label {
-    display: block;
-    margin-bottom: 0.5rem;
-    font-weight: 600;
+.form-group label {
+  display: block;
+  font-size: .8rem;
+  font-weight: 600;
+  letter-spacing: .05em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+  margin-bottom: 7px;
 }
 
-input[type="text"],
-input[type="email"],
-input[type="password"],
-input[type="date"],
-input[type="number"] {
-    width: 100%;
-    padding: 0.55rem;
-    border: 1px solid #ddd;
-    border-radius: 4px;
-    box-sizing: border-box;
+.form-control {
+  display: block;
+  width: 100%;
+  padding: 11px 14px;
+  font-family: var(--font-body);
+  font-size: .95rem;
+  color: var(--text-primary);
+  background: var(--surface-1);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm);
+  transition: border-color var(--duration) var(--ease),
+              box-shadow  var(--duration) var(--ease),
+              background  var(--duration) var(--ease);
+  outline: none;
+  appearance: none;
 }
 
-button {
-    padding: 0.75rem 1rem;
-    background-color: #007bff;
-    color: white;
-    border: none;
-    border-radius: 4px;
-    cursor: pointer;
-    font-size: 1rem;
+.form-control::placeholder { color: var(--text-light); }
+
+.form-control:hover {
+  border-color: var(--indigo-200);
+  background: var(--surface-0);
 }
 
-button:hover {
-    background-color: #0056b3;
+.form-control:focus {
+  border-color: var(--indigo-600);
+  background: var(--surface-0);
+  box-shadow: 0 0 0 3px rgba(59,56,181,.12);
 }
 
-.message {
-    margin-bottom: 1rem;
-    padding: 0.75rem;
-    border-radius: 6px;
-    background-color: #f0f4ff;
-    color: #102a5f;
+/* -------------------------------------------------------------------------- */
+/* 7. Buttons                                                                  */
+/* -------------------------------------------------------------------------- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 20px;
+  font-family: var(--font-body);
+  font-size: .9rem;
+  font-weight: 600;
+  border: none;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: transform var(--duration) var(--ease),
+              box-shadow var(--duration) var(--ease),
+              filter     var(--duration) var(--ease);
+  text-decoration: none;
+  white-space: nowrap;
+  line-height: 1;
 }
 
+.btn:active { transform: scale(.97); }
+
+/* Primary — indigo */
+.btn-primary {
+  background: linear-gradient(135deg, var(--indigo-700) 0%, var(--indigo-600) 100%);
+  color: #fff;
+  box-shadow: 0 2px 8px rgba(59,56,181,.35);
+}
+.btn-primary:hover {
+  filter: brightness(1.08);
+  box-shadow: 0 4px 16px rgba(59,56,181,.4);
+  transform: translateY(-1px);
+}
+
+/* Secondary — outlined */
+.btn-secondary {
+  background: var(--surface-0);
+  color: var(--indigo-700);
+  border: 1.5px solid var(--indigo-200);
+  box-shadow: var(--shadow-sm);
+}
+.btn-secondary:hover {
+  background: var(--indigo-100);
+  border-color: var(--indigo-400);
+  transform: translateY(-1px);
+}
+
+/* Success — green */
+.btn-success {
+  background: linear-gradient(135deg, var(--success-600), var(--success-400));
+  color: #fff;
+  box-shadow: 0 2px 8px rgba(39,174,96,.3);
+}
+.btn-success:hover {
+  filter: brightness(1.08);
+  box-shadow: 0 4px 16px rgba(39,174,96,.35);
+  transform: translateY(-1px);
+}
+
+/* Warning — amber */
+.btn-warning {
+  background: linear-gradient(135deg, #c8860a, var(--amber-500));
+  color: #fff;
+  box-shadow: 0 2px 8px rgba(245,166,35,.35);
+}
+.btn-warning:hover {
+  filter: brightness(1.08);
+  box-shadow: 0 4px 16px rgba(245,166,35,.4);
+  transform: translateY(-1px);
+}
+
+/* Danger — red */
+.btn-danger {
+  background: linear-gradient(135deg, var(--danger-600), var(--danger-400));
+  color: #fff;
+  box-shadow: 0 2px 8px rgba(192,57,43,.3);
+}
+.btn-danger:hover {
+  filter: brightness(1.08);
+  box-shadow: 0 4px 16px rgba(192,57,43,.35);
+  transform: translateY(-1px);
+}
+
+/* Full width */
+.btn-block { width: 100%; justify-content: center; padding: 13px 20px; }
+
+/* Icon button */
+.btn-icon {
+  padding: 8px 10px;
+  border-radius: var(--radius-sm);
+  font-size: .8rem;
+}
+
+/* -------------------------------------------------------------------------- */
+/* 8. Alerts & Messages                                                        */
+/* -------------------------------------------------------------------------- */
+.alert {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 14px 18px;
+  border-radius: var(--radius-md);
+  font-size: .9rem;
+  margin-bottom: 24px;
+  border: 1px solid transparent;
+  animation: slideDown .25s var(--ease);
+}
+
+@keyframes slideDown {
+  from { opacity: 0; transform: translateY(-8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.alert-icon { font-size: 1.1rem; flex-shrink: 0; margin-top: 1px; }
+
+.alert-error {
+  background: #fdf0ef;
+  border-color: #f5c6c2;
+  color: var(--danger-600);
+}
+
+.alert-success {
+  background: #edf7f2;
+  border-color: #a8dfc0;
+  color: var(--success-600);
+}
+
+.alert-info {
+  background: var(--indigo-100);
+  border-color: var(--indigo-200);
+  color: var(--indigo-800);
+}
+
+/* -------------------------------------------------------------------------- */
+/* 9. Session Bar                                                              */
+/* -------------------------------------------------------------------------- */
 .session-info {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 1.5rem;
-    gap: 1rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  background: var(--surface-0);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 18px 28px;
+  margin-bottom: 32px;
+  box-shadow: var(--shadow-sm);
+  flex-wrap: wrap;
 }
 
-.grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(280px, 1fr));
-    gap: 1rem;
-    margin-bottom: 1.5rem;
+.session-info .session-user {
+  display: flex;
+  align-items: center;
+  gap: 10px;
 }
 
-.panel {
-    background: #fafafa;
-    padding: 1rem;
-    border: 1px solid #e3e3e3;
-    border-radius: 8px;
+.session-avatar {
+  width: 36px;
+  height: 36px;
+  background: linear-gradient(135deg, var(--indigo-700), var(--amber-500));
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 16px;
+  flex-shrink: 0;
 }
 
+.session-info .session-label {
+  font-size: .78rem;
+  font-weight: 600;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.session-info .session-status {
+  font-size: .95rem;
+  font-weight: 600;
+  color: var(--indigo-800);
+}
+
+.session-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+/* -------------------------------------------------------------------------- */
+/* 10. Table Panel                                                             */
+/* -------------------------------------------------------------------------- */
 .table-panel {
-    background: #fafafa;
-    padding: 1rem;
-    border: 1px solid #e3e3e3;
-    border-radius: 8px;
+  background: var(--surface-0);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md);
+  overflow: hidden;
 }
 
-.libros-table {
-    width: 100%;
-    border-collapse: collapse;
+.table-panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 22px 28px 18px;
+  border-bottom: 1px solid var(--border);
+  gap: 12px;
+  flex-wrap: wrap;
 }
 
-.libros-table th,
-.libros-table td {
-    padding: 0.75rem 0.5rem;
-    border: 1px solid #e3e3e3;
-    text-align: left;
-    vertical-align: middle;
+.table-panel-header h2 {
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  color: var(--indigo-900);
 }
 
-.libros-table th {
-    background-color: #f1f5fb;
-    font-weight: 700;
+.table-count {
+  font-size: .8rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  background: var(--cream-200);
+  padding: 3px 10px;
+  border-radius: 99px;
+  margin-left: 8px;
 }
 
-.action-buttons {
-    display: flex;
-    gap: 0.5rem;
-    flex-wrap: wrap;
+/* -------------------------------------------------------------------------- */
+/* 11. Table                                                                   */
+/* -------------------------------------------------------------------------- */
+.table-scroll { overflow-x: auto; }
+
+#librosTable {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: .88rem;
 }
 
-.action-buttons button,
-.action-buttons .btn-delete {
-    padding: 0.4rem 0.7rem;
-    font-size: 0.9rem;
+#librosTable thead {
+  background: var(--indigo-950);
+  color: #fff;
 }
 
-.btn-delete {
-    background-color: #dc3545;
+#librosTable thead th {
+  padding: 14px 18px;
+  font-weight: 600;
+  font-size: .75rem;
+  letter-spacing: .07em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  text-align: left;
 }
 
-.btn-delete:hover {
-    background-color: #b02a37;
+#librosTable thead th:first-child { border-radius: 0; }
+
+#librosTable tbody tr {
+  border-bottom: 1px solid var(--cream-200);
+  transition: background var(--duration) var(--ease);
+}
+
+#librosTable tbody tr:last-child { border-bottom: none; }
+
+#librosTable tbody tr:hover {
+  background: var(--indigo-100);
+}
+
+#librosTable tbody td {
+  padding: 14px 18px;
+  color: var(--text-primary);
+  vertical-align: middle;
+}
+
+#librosTable tbody td.td-id {
+  font-weight: 700;
+  color: var(--text-muted);
+  font-size: .8rem;
+}
+
+#librosTable tbody td.td-title {
+  font-weight: 600;
+  color: var(--indigo-800);
+}
+
+#librosTable tbody td.td-isbn {
+  font-family: 'Courier New', monospace;
+  font-size: .82rem;
+  color: var(--text-muted);
+}
+
+#librosTable tbody td.td-actions {
+  white-space: nowrap;
+}
+
+.table-empty {
+  text-align: center;
+  padding: 60px 20px;
+  color: var(--text-muted);
+}
+
+.table-empty .empty-icon { font-size: 2.5rem; display: block; margin-bottom: 12px; }
+.table-empty p { font-size: .95rem; }
+
+/* -------------------------------------------------------------------------- */
+/* 12. Pagination                                                              */
+/* -------------------------------------------------------------------------- */
+.pagination-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 18px 28px;
+  border-top: 1px solid var(--border);
+  flex-wrap: wrap;
+}
+
+.pagination-info {
+  font-size: .85rem;
+  color: var(--text-muted);
+}
+
+.pagination-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.pagination-controls .btn {
+  padding: 7px 14px;
+  font-size: .82rem;
+}
+
+.page-indicator {
+  font-size: .85rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  padding: 0 6px;
+}
+
+.items-per-page-label {
+  font-size: .82rem;
+  color: var(--text-muted);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.items-per-page-label select {
+  padding: 5px 10px;
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-family: var(--font-body);
+  font-size: .82rem;
+  background: var(--surface-1);
+  color: var(--text-primary);
+  cursor: pointer;
+  outline: none;
+  transition: border-color var(--duration) var(--ease);
+}
+
+.items-per-page-label select:focus {
+  border-color: var(--indigo-400);
+}
+
+/* -------------------------------------------------------------------------- */
+/* 13. Modales                                                                 */
+/* -------------------------------------------------------------------------- */
+.modal-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 14, 42, .55);
+  backdrop-filter: blur(4px);
+  z-index: 1000;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  animation: fadeOverlay .2s var(--ease);
+}
+
+.modal-overlay.is-open { display: flex; }
+
+@keyframes fadeOverlay {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+.modal {
+  background: var(--surface-0);
+  border-radius: var(--radius-xl);
+  width: 100%;
+  max-width: 580px;
+  box-shadow: var(--shadow-xl);
+  animation: slideModal .25s var(--ease);
+  max-height: 90vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+@keyframes slideModal {
+  from { opacity: 0; transform: translateY(24px) scale(.97); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* Delete modal más pequeño */
+#deleteModal .modal { max-width: 440px; }
+
+.modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 26px 32px 22px;
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+
+.modal-header h3 {
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  color: var(--indigo-900);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.modal-header h3 .modal-header-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: var(--radius-sm);
+  display: grid;
+  place-items: center;
+  font-size: 16px;
+}
+
+.modal-header-icon.create  { background: rgba(59,56,181,.12); }
+.modal-header-icon.update  { background: rgba(245,166,35,.15); }
+.modal-header-icon.delete  { background: rgba(231,76,60,.12);  }
+
+.modal-close {
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  background: none;
+  border: none;
+  border-radius: var(--radius-sm);
+  font-size: 1.1rem;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: background var(--duration) var(--ease), color var(--duration) var(--ease);
+  flex-shrink: 0;
+}
+
+.modal-close:hover {
+  background: var(--cream-200);
+  color: var(--text-primary);
+}
+
+.modal-body {
+  padding: 28px 32px;
+  overflow-y: auto;
+  flex: 1;
+}
+
+.modal-footer {
+  display: flex;
+  gap: 10px;
+  justify-content: flex-end;
+  padding: 20px 32px 26px;
+  border-top: 1px solid var(--border);
+  flex-shrink: 0;
+}
+
+/* Delete confirm */
+.delete-confirm-text {
+  font-size: .95rem;
+  color: var(--text-secondary);
+  margin-bottom: 18px;
+  line-height: 1.6;
+}
+
+.delete-confirm-book {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  background: #fdf0ef;
+  border: 1px solid #f5c6c2;
+  border-radius: var(--radius-md);
+  padding: 16px 20px;
+  margin-bottom: 6px;
+}
+
+.delete-confirm-book .book-icon { font-size: 1.5rem; }
+.delete-confirm-book .book-title {
+  font-weight: 700;
+  color: var(--danger-600);
+  font-size: .95rem;
+}
+.delete-confirm-book .book-author {
+  font-size: .82rem;
+  color: var(--danger-400);
+  margin-top: 2px;
+}
+
+/* -------------------------------------------------------------------------- */
+/* 14. Responsive                                                              */
+/* -------------------------------------------------------------------------- */
+@media (max-width: 1000px) {
+  .main-container { padding: 24px 16px 48px; }
+  .session-info   { padding: 16px 20px; }
 }
 
 @media (max-width: 800px) {
-    .grid {
-        grid-template-columns: 1fr;
-    }
-
-    .session-info {
-        flex-direction: column;
-        align-items: stretch;
-    }
+  .table-panel-header { padding: 18px 20px 14px; }
+  .pagination-bar     { padding: 14px 20px; flex-direction: column; align-items: flex-start; }
+  .modal-header,
+  .modal-body,
+  .modal-footer       { padding-left: 24px; padding-right: 24px; }
+  #librosTable thead th,
+  #librosTable tbody td { padding: 12px 14px; }
 }
+
+@media (max-width: 600px) {
+  .site-header h1     { font-size: 1.4rem; }
+  .login-container    { padding: 36px 24px; }
+  .session-info       { flex-direction: column; align-items: flex-start; }
+  .session-actions    { width: 100%; }
+  .session-actions .btn { flex: 1; justify-content: center; }
+  .modal              { border-radius: var(--radius-lg); }
+  .modal-header h3    { font-size: 1.1rem; }
+  .modal-footer       { flex-direction: column-reverse; }
+  .modal-footer .btn  { width: 100%; justify-content: center; }
+  /* Ocultar columnas menos importantes en móvil */
+  #librosTable .col-editorial,
+  #librosTable .col-isbn,
+  #librosTable .col-pages { display: none; }
+}
+
+/* -------------------------------------------------------------------------- */
+/* 15. Utilities                                                               */
+/* -------------------------------------------------------------------------- */
+.text-muted    { color: var(--text-muted); }
+.text-small    { font-size: .82rem; }
+.mt-8          { margin-top: 8px; }
+.mt-16         { margin-top: 16px; }
+.d-none        { display: none !important; }
